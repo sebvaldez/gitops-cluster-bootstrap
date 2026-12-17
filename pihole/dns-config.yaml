@@ -1,0 +1,31 @@
+# Pi-hole DNS configuration
+# Local DNS records are managed as Git-versioned config, mounted into the Pi-hole pod
+# via ConfigMap. Add entries here instead of logging into the Pi-hole web UI.
+
+dns:
+  upstreams:
+    - 1.1.1.1
+    - 8.8.8.8
+  interface:
+    eth0
+  port: 53
+  cacheSize: 10000
+
+# Local DNS records: hostname -> IP
+# These are loaded at boot from the ConfigMap and override any UI-created records.
+localRecords:
+  - domain: homeassistant.pdx.com
+    ip: 10.15.50.91   # Traefik VIP
+  # - domain: plex.pdx.com
+  #   ip: 10.15.50.91
+  # - domain: *.pdx.com
+  #   ip: 10.15.50.91
+
+# DNS rewrites (wildcard style)
+rewrites:
+  - domain: pdx.com
+    answer: 10.15.50.91
+
+# Blocklists (optional, loaded at boot)
+blocklists:
+  - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
