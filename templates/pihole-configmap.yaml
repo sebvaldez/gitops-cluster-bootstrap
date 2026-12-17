@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pihole-dns-config
+  namespace: pihole
+  labels:
+    app.kubernetes.io/name: pihole
+    app.kubernetes.io/part-of: gitops-cluster-bootstrap
+data:
+  pihole-dns-config.yaml: |
+    {{ .Files.Get "pihole/dns-config.yaml" | indent 4 }
+---
+# DNSmasq custom configuration derived from the DNS config above.
+# Pi-hole loads this at boot so local records are Git-managed, not UI-managed.
+  02-custom.conf: |
+    # Upstream DNS servers
+    server=1.1.1.1
+    server=8.8.8.8
+    # Cache size
+    cache-size=10000
+    # Local DNS records (from dns-config.yaml localRecords)
+    address=/homeassistant.pdx.com/10.15.50.91
+    # Wildcard rewrite for pdx.com -> Traefik VIP
+    address=/.pdx.com/10.15.50.91
